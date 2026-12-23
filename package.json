@@ -1,0 +1,70 @@
+{
+  "name": "alfnimator",
+  "version": "2026.12.20",
+  "description": "Alfnimator — Local offline 2D animation, composition, and video editing desktop app",
+  "author": "Muhammad Alfajri Arraihan",
+  "license": "MIT",
+  "main": "main.js",
+  "scripts": {
+    "dev": "electron .",
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis portable"
+  },
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "mp4-muxer": "^5.1.4",
+    "perfect-freehand": "^1.2.2"
+  },
+  "devDependencies": {
+    "electron": "^35.1.5",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.alfajri.alfnimator",
+    "productName": "Alfnimator",
+    "copyright": "Copyright (c) 2026 Muhammad Alfajri Arraihan",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "server/**",
+      "public/**",
+      "build/icon.ico",
+      "build/alf-icon.ico",
+      "node_modules/**"
+    ],
+    "asar": true,
+    "fileAssociations": [
+      {
+        "ext": "alf",
+        "name": "Alfnimator Project",
+        "description": "Alfnimator Animation Project",
+        "icon": "build/alf-icon.ico",
+        "role": "Editor"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "artifactName": "${productName}-${version}-${target}.${ext}",
+      "signAndEditExecutable": true
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Alfnimator",
+      "artifactName": "${productName}-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-portable.${ext}"
+    }
+  }
+}

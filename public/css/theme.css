@@ -1,0 +1,139 @@
+/* Alfnimator v2026.12.20 - PaperStyle UI Theme (Black & White) */
+
+@font-face {
+  font-family: 'Futura Handwritten';
+  src: local('Futura Handwritten'),
+       local('FuturaHandwritten');
+  font-display: swap;
+}
+
+:root {
+  --font-main: 'Futura Handwritten', 'Futura', 'Segoe Print', 'Trebuchet MS', sans-serif;
+  --font-mono: 'Consolas', 'Courier New', monospace;
+
+  /* PaperStyle Light Theme (Default) */
+  --bg-app: #f6f5f0;
+  --bg-surface: #ffffff;
+  --bg-surface-alt: #f0efe9;
+  --bg-canvas-desk: #e5e4dc;
+  --bg-hover: #e9e8e0;
+  --bg-active: #141414;
+
+  --text-primary: #141414;
+  --text-secondary: #52524c;
+  --text-muted: #7e7e76;
+  --text-inverse: #ffffff;
+
+  --border-ink: #141414;
+  --border-soft: #cfcec5;
+  --shadow-ink: #141414;
+  --shadow-paper: 2px 2px 0px #141414;
+  --shadow-paper-sm: 1.5px 1.5px 0px #141414;
+  --shadow-paper-lg: 4px 4px 0px #141414;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+
+  --checker-a: #ffffff;
+  --checker-b: #d9d9d9;
+
+  --onion-prev: #22c55e;
+  --onion-next: #ef4444;
+  --danger: #b91c1c;
+}
+
+[data-theme="dark"] {
+  --bg-app: #121212;
+  --bg-surface: #1b1b1b;
+  --bg-surface-alt: #242424;
+  --bg-canvas-desk: #0d0d0d;
+  --bg-hover: #2d2d2d;
+  --bg-active: #f4f4f0;
+
+  --text-primary: #f4f4f0;
+  --text-secondary: #b8b8b0;
+  --text-muted: #808078;
+  --text-inverse: #121212;
+
+  --border-ink: #e8e8e2;
+  --border-soft: #3a3a36;
+  --shadow-ink: #000000;
+  --shadow-paper: 2px 2px 0px #000000;
+  --shadow-paper-sm: 1.5px 1.5px 0px #000000;
+  --shadow-paper-lg: 4px 4px 0px #000000;
+
+  --checker-a: #2c2c2c;
+  --checker-b: #3e3e3e;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font-main);
+  font-size: 14px;
+  line-height: 1.35;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+input,
+button,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+input[type="text"],
+input[type="number"] {
+  user-select: text;
+}
+
+/* Custom PaperStyle Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-surface-alt);
+  border-left: 1px solid var(--border-soft);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-soft);
+  border: 1px solid var(--border-ink);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.checkerboard {
+  background-color: var(--checker-a);
+  background-image:
+    linear-gradient(45deg, var(--checker-b) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--checker-b) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--checker-b) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--checker-b) 75%);
+  background-size: 10px 10px;
+  background-position: 0 0, 0 5px, 5px -5px, -5px 0px;
+}

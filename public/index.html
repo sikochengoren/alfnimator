@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alfnimator — v2026.12.20</title>
+  <link rel="icon" type="image/png" href="/assets/logo-icon.png" />
+  <link rel="stylesheet" href="/vendor/fontawesome/css/all.min.css" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/components.css" />
+  <link rel="stylesheet" href="/css/home.css" />
+  <link rel="stylesheet" href="/css/workspace.css" />
+</head>
+<body>
+  <!-- STARTUP SPLASH SCREEN (Logo Motion + Ringtone) -->
+  <div id="appSplash" class="app-splash" aria-label="Alfnimator Splash">
+    <img id="appSplashMedia" class="app-splash-media" src="/assets/Alfnimation%20Motion.gif" alt="Alfnimator" />
+    <span class="app-splash-hint">Click to skip</span>
+  </div>
+
+  <!-- HOMEPAGE VIEW -->
+  <section id="homeView" class="home-view">
+    <header class="home-navbar">
+      <div class="home-brand">
+        <img class="brand-logo-icon" src="/assets/logo-icon.png" alt="Alfnimator Logo" />
+        <span>Alfnimator</span>
+      </div>
+      <div class="home-nav-actions">
+        <button id="langToggleBtn" class="paper-btn" style="padding:5px 9px;font-size:12px;" data-i18n-title="langTooltip" title="Switch Language (EN / ID)">EN</button>
+        <button id="themeToggleBtn" class="paper-btn icon-only" data-i18n-title="themeTooltip" title="Toggle Light / Dark Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <button id="openProjectBtn" class="paper-btn">
+          <i class="fa-regular fa-folder-open"></i>
+          <span data-i18n="openProject">Open Project</span>
+        </button>
+        <button id="newProjectBtn" class="paper-btn primary">
+          <i class="fa-solid fa-plus"></i>
+          <span data-i18n="newProject">New Project</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <div class="home-folder-bar">
+        <div class="home-folder-info">
+          <i class="fa-regular fa-folder"></i>
+          <span class="home-folder-label" data-i18n="projectsFolderLabel">Project Folder:</span>
+          <span id="projectsDirPath" class="home-folder-path">...</span>
+        </div>
+        <button id="changeProjectsDirBtn" type="button" class="paper-btn" style="padding:4px 10px;font-size:12px;">
+          <i class="fa-solid fa-folder-tree"></i>
+          <span data-i18n="changeFolderBtn">Change Folder</span>
+        </button>
+      </div>
+
+      <div class="home-section-header">
+        <div style="display:flex;align-items:baseline;gap:10px;">
+          <h2 class="home-section-title" data-i18n="projectListTitle">Projects</h2>
+          <span id="projectCountMeta" class="home-section-meta">0 project(s)</span>
+        </div>
+        <div class="home-view-switcher">
+          <button id="homeGridViewBtn" type="button" class="paper-btn icon-sm active" data-i18n-title="homeGridViewTooltip" title="Grid View">
+            <i class="fa-solid fa-table-cells-large"></i>
+          </button>
+          <button id="homeListViewBtn" type="button" class="paper-btn icon-sm" data-i18n-title="homeListViewTooltip" title="List View">
+            <i class="fa-solid fa-list"></i>
+          </button>
+        </div>
+      </div>
+      <div id="projectList" class="project-list grid-view"></div>
+    </main>
+
+    <footer class="home-footer">
+      <span>Alfnimator v2026.12.20</span>
+      <span>Copyright (c) 2026 Muhammad Alfajri Arraihan</span>
+    </footer>
+  </section>
+
+  <!-- CANVAS WORKSPACE VIEW -->
+  <section id="workspaceView" class="workspace-view hidden">
+    <!-- Top Bar -->
+    <header class="ws-topbar">
+      <div class="ws-topbar-left">
+        <img class="ws-brand-logo-icon" src="/assets/logo-icon.png" alt="" />
+        <span class="ws-app-title">Alfnimator</span>
+        <span class="ws-title-sep">/</span>
+        <span id="wsProjectName" class="ws-project-title">Untitled</span>
+        <span id="wsDirtyDot" class="ws-dirty-dot hidden" data-i18n-title="unsavedTooltip" title="Unsaved changes (Ctrl+S)"></span>
+      </div>
+      <div class="ws-topbar-center">
+        <div class="mode-switcher" role="tablist">
+          <button id="modeAnimateBtn" type="button" class="mode-tab active" data-mode="animate">
+            <i class="fa-solid fa-paintbrush"></i>
+            <span data-i18n="modeAnimate">Animate</span>
+          </button>
+          <button id="modeCompositeBtn" type="button" class="mode-tab" data-mode="composite">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span data-i18n="modeComposite">Composite</span>
+          </button>
+          <button id="modeEditingBtn" type="button" class="mode-tab" data-mode="editing">
+            <i class="fa-solid fa-scissors"></i>
+            <span data-i18n="modeEditing">Editing</span>
+          </button>
+        </div>
+      </div>
+      <div class="ws-topbar-right">
+        <button id="timelapseToggleBtn" class="paper-btn timelapse-pill active" data-i18n-title="timelapseToggleTooltip" title="Toggle Timelapse Recording">
+          <span class="rec-dot"></span>
+          <span id="timelapseCountLabel">TL: 0</span>
+        </button>
+        <button id="topSaveBtn" class="paper-btn icon-only" data-i18n-title="saveMiniTooltip" title="Save Project (Ctrl+S)">
+          <i class="fa-regular fa-floppy-disk"></i>
+        </button>
+        <button id="topPlayBtn" class="paper-btn icon-only" data-i18n-title="playTooltip" title="Play / Stop Animation (Space)">
+          <i class="fa-solid fa-play"></i>
+        </button>
+        <button id="topExportBtn" class="paper-btn icon-only" data-i18n-title="exportTooltip" title="Export Video (MP4)">
+          <i class="fa-solid fa-film"></i>
+        </button>
+        <button id="topCloseBtn" class="paper-btn icon-only" data-i18n-title="closeTooltip" title="Close Project">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Middle Area: Animate Mode -->
+    <div id="animateMiddle" class="ws-middle">
+      <!-- Far-Left Tool Rail -->
+      <aside id="toolRail" class="ws-tool-rail">
+        <button class="tool-rail-btn active" data-tool="brush" data-i18n-title="toolBrush" title="Brush (Q)">
+          <i class="fa-solid fa-paintbrush"></i>
+        </button>
+        <button class="tool-rail-btn" data-tool="eraser" data-i18n-title="toolEraser" title="Eraser (E)">
+          <i class="fa-solid fa-eraser"></i>
+        </button>
+        <div class="tool-rail-divider"></div>
+        <button class="tool-rail-btn" data-tool="lasso" data-i18n-title="toolLasso" title="Lasso Selection (S)">
+          <i class="fa-solid fa-lasso fa-draw-polygon"></i>
+        </button>
+        <button class="tool-rail-btn" data-tool="move" data-i18n-title="toolMove" title="Move Layer / Selection (M)">
+          <i class="fa-solid fa-up-down-left-right"></i>
+        </button>
+        <button class="tool-rail-btn" data-tool="bucket" data-i18n-title="toolBucket" title="Bucket Fill (F)">
+          <i class="fa-solid fa-fill-drip"></i>
+        </button>
+        <button class="tool-rail-btn" data-tool="eyedropper" data-i18n-title="toolEyedropper" title="Eyedropper (X)">
+          <i class="fa-solid fa-eye-dropper"></i>
+        </button>
+        <div class="tool-rail-divider"></div>
+        <button class="tool-rail-btn" data-tool="hand" data-i18n-title="toolHand" title="Hand / Pan Viewport (Middle Mouse)">
+          <i class="fa-regular fa-hand"></i>
+        </button>
+        <button id="railFlipBtn" class="tool-rail-btn" data-i18n-title="toolFlip" title="Flip Window Horizontal (W)">
+          <i class="fa-solid fa-left-right"></i>
+        </button>
+        <button id="railTemplateBtn" class="tool-rail-btn" data-i18n-title="toolAnimTemplate" title="Japanese Animation Paper Template (J)">
+          <i class="fa-regular fa-file-lines"></i>
+        </button>
+        <button id="railResetViewBtn" class="tool-rail-btn" data-i18n-title="toolResetView" title="Reset Zoom & Position (0)">
+          <i class="fa-solid fa-compress"></i>
+        </button>
+      </aside>
+
+      <!-- Left Sidebar -->
+      <aside id="leftSidebar" class="ws-left-sidebar">
+        <!-- Color Picker -->
+        <div class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title" data-i18n="panelColor">Color</span>
+          </div>
+          <div class="color-picker-layout">
+            <div class="color-left-col">
+              <div class="color-swatches-row">
+                <div class="fg-bg-stack" data-i18n-title="swapFgBgTooltip" title="Click to swap Foreground / Background">
+                  <div id="swatchBg" class="swatch-bg"></div>
+                  <div id="swatchFg" class="swatch-fg"></div>
+                </div>
+                <div id="swatchTransparent" class="swatch-transparent checkerboard" data-i18n-title="transparentTooltip" title="Transparent Color (Eraser)"></div>
+              </div>
+              <div class="rgb-row">
+                <label for="inputR">R</label>
+                <input id="inputR" type="number" min="0" max="255" value="0" />
+              </div>
+              <div class="rgb-row">
+                <label for="inputG">G</label>
+                <input id="inputG" type="number" min="0" max="255" value="0" />
+              </div>
+              <div class="rgb-row">
+                <label for="inputB">B</label>
+                <input id="inputB" type="number" min="0" max="255" value="0" />
+              </div>
+              <input id="inputHex" class="hex-input" type="text" value="#000000" maxlength="7" />
+            </div>
+            <div class="color-wheel-wrap">
+              <canvas id="colorWheelCanvas" class="color-wheel-canvas" width="146" height="146"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Palette -->
+        <div class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title" data-i18n="panelPalette">Palette</span>
+            <button id="addPaletteColorBtn" class="paper-btn icon-sm" data-i18n-title="addPaletteTooltip" title="Save active color to Palette">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+          <div id="paletteGrid" class="palette-grid"></div>
+        </div>
+
+        <!-- Context-Sensitive Tool Control Panel -->
+        <div id="toolControlPanel" class="sidebar-panel">
+          <!-- Brush / Eraser Control -->
+          <div id="ctrlBrush" class="tool-ctrl-section">
+            <div class="panel-header">
+              <span class="panel-title" data-i18n="panelBrushControl">Brush Control</span>
+            </div>
+            <div class="brush-preview-box">
+              <canvas id="brushPreviewCanvas" width="230" height="32"></canvas>
+            </div>
+            <div class="control-row">
+              <div class="control-label-line">
+                <span data-i18n="sizeLabel">Size</span>
+                <span id="brushSizeVal" class="control-val">8 px</span>
+              </div>
+              <input id="brushSizeSlider" class="paper-slider" type="range" min="1" max="120" value="8" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line">
+                <span data-i18n="opacityLabel">Opacity</span>
+                <span id="brushOpacityVal" class="control-val">100%</span>
+              </div>
+              <input id="brushOpacitySlider" class="paper-slider" type="range" min="5" max="100" value="100" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line">
+                <span data-i18n="stabilizerLabel">Stabilizer</span>
+                <span id="brushStabilizerVal" class="control-val">35%</span>
+              </div>
+              <input id="brushStabilizerSlider" class="paper-slider" type="range" min="0" max="100" step="1" value="35" />
+            </div>
+            <div class="control-row" style="margin-top:6px;">
+              <button id="brushTaperBtn" type="button" class="paper-btn" style="width:100%;font-size:12px;">
+                <i class="fa-solid fa-pen-nib"></i>
+                <span data-i18n="taperedEndsLabel">Tapered Ends</span>
+              </button>
+            </div>
+            <div id="hardEdgeThresholdRow" class="control-row hidden">
+              <div class="control-label-line">
+                <span data-i18n="hardEdgeThresholdLabel">Hard Edge Threshold</span>
+                <span id="hardEdgeThresholdVal" class="control-val">128</span>
+              </div>
+              <input id="hardEdgeThresholdSlider" class="paper-slider" type="range" min="60" max="200" value="128" />
+            </div>
+            <div id="eraserHardEdgeRow" class="control-row hidden" style="margin-top:6px;">
+              <button id="eraserHardEdgeBtn" type="button" class="paper-btn" style="width:100%;font-size:12px;">
+                <i class="fa-solid fa-border-none"></i>
+                <span data-i18n="eraserHardEdgeLabel">Hard Edge Eraser</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Bucket Tool Control -->
+          <div id="ctrlBucket" class="tool-ctrl-section hidden">
+            <div class="panel-header">
+              <span class="panel-title" data-i18n="panelBucketControl">Bucket Control</span>
+            </div>
+            <div class="bucket-preset-row">
+              <button id="bucketPresetAnimeBtn" type="button" class="paper-btn" style="flex:1;font-size:12px;padding:4px 6px;" data-i18n="bucketPresetAnime">Anime</button>
+              <button id="bucketPresetSmoothBtn" type="button" class="paper-btn active" style="flex:1;font-size:12px;padding:4px 6px;" data-i18n="bucketPresetSmooth">Smooth</button>
+            </div>
+            <div class="control-row">
+              <div class="control-label-line">
+                <span data-i18n="expandFillingLabel">Expand Filling</span>
+                <span id="bucketExpandVal" class="control-val">2 px</span>
+              </div>
+              <input id="bucketExpandSlider" class="paper-slider" type="range" min="-2" max="8" value="2" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line">
+                <span data-i18n="toleranceLabel">Tolerance</span>
+                <span id="bucketToleranceVal" class="control-val">32</span>
+              </div>
+              <input id="bucketToleranceSlider" class="paper-slider" type="range" min="0" max="120" value="32" />
+            </div>
+            <div class="control-row">
+              <div class="control-label-line">
+                <span data-i18n="opacityLabel">Opacity</span>
+                <span id="bucketOpacityVal" class="control-val">100%</span>
+              </div>
+              <input id="bucketOpacitySlider" class="paper-slider" type="range" min="5" max="100" value="100" />
+            </div>
+            <div class="control-row" style="margin-top:8px;">
+              <button id="bucketRefAllBtn" type="button" class="paper-btn active" style="width:100%;font-size:12px;">
+                <i class="fa-solid fa-layer-group"></i>
+                <span data-i18n="refAllLayersLabel">Reference All Layers</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Lasso Tool Control -->
+          <div id="ctrlLasso" class="tool-ctrl-section hidden">
+            <div class="panel-header">
+              <span class="panel-title" data-i18n="panelLassoControl">Lasso Transform</span>
+            </div>
+            <p id="lassoHintText" class="tool-ctrl-hint" data-i18n="lassoHint">Draw a loop on canvas to move, resize, or rotate selection.</p>
+            <div id="lassoTransformControls" class="hidden">
+              <div class="control-row">
+                <div class="control-label-line">
+                  <span data-i18n="scaleLabel">Scale</span>
+                  <span id="lassoScaleVal" class="control-val">100%</span>
+                </div>
+                <input id="lassoScaleSlider" class="paper-slider" type="range" min="10" max="350" value="100" />
+              </div>
+              <div class="control-row">
+                <div class="control-label-line">
+                  <span data-i18n="rotationLabel">Rotation</span>
+                  <span id="lassoRotVal" class="control-val">0°</span>
+                </div>
+                <input id="lassoRotSlider" class="paper-slider" type="range" min="-180" max="180" value="0" />
+              </div>
+              <div class="tool-ctrl-actions">
+                <button id="lassoFlipHBtn" type="button" class="paper-btn" style="font-size:12px;padding:4px 8px;" data-i18n-title="flipSelectionH" title="Flip Horizontal">
+                  <i class="fa-solid fa-left-right"></i>
+                </button>
+                <button id="lassoCancelBtn" type="button" class="paper-btn" style="font-size:12px;padding:4px 8px;" data-i18n="cancel">Cancel</button>
+                <button id="lassoApplyBtn" type="button" class="paper-btn primary" style="font-size:12px;padding:4px 8px;" data-i18n="applyBtn">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Move Tool Control -->
+          <div id="ctrlMove" class="tool-ctrl-section hidden">
+            <div class="panel-header">
+              <span class="panel-title" data-i18n="panelMoveControl">Move Control</span>
+            </div>
+            <p class="tool-ctrl-hint" data-i18n="moveHint">Drag directly on canvas to reposition the active layer.</p>
+          </div>
+
+          <!-- Eyedropper Tool Control -->
+          <div id="ctrlEyedropper" class="tool-ctrl-section hidden">
+            <div class="panel-header">
+              <span class="panel-title" data-i18n="panelEyedropperControl">Eyedropper Control</span>
+            </div>
+            <div class="control-row">
+              <button id="eyedropperRefAllBtn" type="button" class="paper-btn active" style="width:100%;font-size:12px;">
+                <i class="fa-solid fa-layer-group"></i>
+                <span data-i18n="sampleAllLayersLabel">Sample All Visible Layers</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hand / Viewport Tool Control -->
+          <div id="ctrlHand" class="tool-ctrl-section hidden">
+            <div class="panel-header">
+              <span class="panel-title" data-i18n="panelViewportControl">Viewport Control</span>
+            </div>
+            <div class="control-row">
+              <div class="control-label-line">
+                <span data-i18n="zoomLabel">Zoom</span>
+                <span id="handZoomVal" class="control-val">100%</span>
+              </div>
+              <input id="handZoomSlider" class="paper-slider" type="range" min="15" max="400" value="100" />
+            </div>
+            <div class="tool-ctrl-actions" style="margin-top:8px;">
+              <button id="handResetViewBtn" type="button" class="paper-btn" style="flex:1;font-size:12px;" data-i18n="resetViewBtn">Reset (0)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Brushes (including Eraser) -->
+        <div id="brushListPanel" class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title" data-i18n="panelBrush">Brush</span>
+          </div>
+          <div id="brushList" class="brush-list">
+            <button class="brush-card" data-brush="pencil">
+              <i class="fa-solid fa-pencil"></i><span>Pencil</span>
+            </button>
+            <button class="brush-card active" data-brush="pen">
+              <i class="fa-solid fa-pen-nib"></i><span>Pen</span>
+            </button>
+            <button class="brush-card" data-brush="hardEdge">
+              <i class="fa-solid fa-pen-ruler"></i><span data-i18n="brushHardEdge">Hard Edge</span>
+            </button>
+            <button class="brush-card" data-brush="airbrush">
+              <i class="fa-solid fa-spray-can"></i><span>Airbrush</span>
+            </button>
+            <button class="brush-card" data-brush="crayon">
+              <i class="fa-solid fa-highlighter"></i><span>Crayon</span>
+            </button>
+            <button class="brush-card" data-brush="blur">
+              <i class="fa-solid fa-droplet"></i><span>Blur</span>
+            </button>
+            <button class="brush-card" data-brush="eraser">
+              <i class="fa-solid fa-eraser"></i><span>Eraser</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Left Sidebar Resize Handle -->
+      <div id="resizerLeft" class="panel-resizer-v" title="Drag to resize"></div>
+
+      <!-- Center Canvas Viewport -->
+      <main id="canvasViewport" class="ws-viewport brush-cursor-active">
+        <div id="canvasStage" class="canvas-stage">
+          <div id="canvasPaperFrame" class="canvas-paper-frame checkerboard">
+            <canvas id="displayCanvas"></canvas>
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+        </div>
+        <div id="brushCursor" class="brush-cursor hidden"></div>
+        <div class="viewport-hud">
+          <span id="hudFlipBadge" class="flip-badge hidden">FLIPPED</span>
+          <span id="hudZoom">100%</span>
+          <span id="hudCanvasSize">1280×720</span>
+        </div>
+      </main>
+
+      <!-- Right Sidebar Resize Handle -->
+      <div id="resizerRight" class="panel-resizer-v" title="Drag to resize"></div>
+
+      <!-- Right Sidebar: Layers per Frame -->
+      <aside id="rightSidebar" class="ws-right-sidebar">
+        <div class="layers-header">
+          <div class="panel-header" style="margin-bottom:0;">
+            <span id="layersPanelTitle" class="panel-title">Layers — Frame 1</span>
+          </div>
+          <div class="control-row">
+            <div id="layerBlendSelectWrap"></div>
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="layerOpacityLabel">Layer Opacity</span>
+              <span id="layerOpacityVal" class="control-val">100%</span>
+            </div>
+            <input id="layerOpacitySlider" class="paper-slider" type="range" min="0" max="100" value="100" />
+          </div>
+        </div>
+
+        <div id="layersList" class="layers-list"></div>
+
+        <!-- Layer Keyframe Animation Controls (Position, Size, Rotation per Frame) -->
+        <div id="layerKeyframePanel" class="layer-kf-panel">
+          <div class="layer-kf-header">
+            <span class="panel-title" style="display:inline-flex;align-items:center;gap:4px;">
+              <i class="fa-solid fa-diamond" style="font-size:9px;"></i>
+              <span data-i18n="kfPanelTitle">Keyframe</span>
+            </span>
+            <span id="kfTargetBadge" class="kf-target-badge">Layer 1</span>
+          </div>
+          <div class="layer-kf-toolbar">
+            <button id="kfPrevBtn" type="button" class="paper-btn icon-sm" data-i18n-title="kfPrevTooltip" title="Previous Keyframe"><i class="fa-solid fa-caret-left"></i></button>
+            <button id="kfToggleBtn" type="button" class="paper-btn" style="flex:1;padding:2px 6px;font-size:11px;" data-i18n-title="kfToggleTooltip" title="Add / Remove Keyframe at Current Frame">
+              <i class="fa-solid fa-diamond" style="font-size:9px;"></i>
+              <span id="kfToggleLabel" data-i18n="kfAddBtn">Set Key</span>
+            </button>
+            <button id="kfNextBtn" type="button" class="paper-btn icon-sm" data-i18n-title="kfNextTooltip" title="Next Keyframe"><i class="fa-solid fa-caret-right"></i></button>
+            <button id="kfEasingBtn" type="button" class="paper-btn icon-sm" data-i18n-title="kfEasingTooltip" title="Toggle Linear / Ease"><i class="fa-solid fa-wave-square"></i></button>
+            <button id="kfSmoothBtn" type="button" class="paper-btn icon-sm active" data-i18n-title="kfSmoothTooltip" title="Smooth 60fps Keyframes (Decoupled from Frame FPS)" style="font-size:10px;font-weight:700;">60</button>
+            <button id="kfResetBtn" type="button" class="paper-btn icon-sm" data-i18n-title="kfResetTooltip" title="Reset Transform"><i class="fa-solid fa-rotate-left"></i></button>
+          </div>
+          <div class="kf-grid">
+            <div class="control-row" style="margin-bottom:0;">
+              <div class="control-label-line"><span>X</span><span id="kfValX" class="control-val">0</span></div>
+              <input id="kfSliderX" class="paper-slider" type="range" min="-1000" max="1000" step="1" value="0" />
+            </div>
+            <div class="control-row" style="margin-bottom:0;">
+              <div class="control-label-line"><span>Y</span><span id="kfValY" class="control-val">0</span></div>
+              <input id="kfSliderY" class="paper-slider" type="range" min="-1000" max="1000" step="1" value="0" />
+            </div>
+            <div class="control-row" style="margin-bottom:0;">
+              <div class="control-label-line"><span data-i18n="sizeLabel">Size</span><span id="kfValScale" class="control-val">100%</span></div>
+              <input id="kfSliderScale" class="paper-slider" type="range" min="10" max="300" step="1" value="100" />
+            </div>
+            <div class="control-row" style="margin-bottom:0;">
+              <div class="control-label-line"><span data-i18n="rotationLabel">Rot</span><span id="kfValRot" class="control-val">0°</span></div>
+              <input id="kfSliderRot" class="paper-slider" type="range" min="-360" max="360" step="1" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <div class="layers-footer">
+          <div class="layers-footer-group">
+            <button id="addLayerBtn" class="paper-btn icon-sm" data-i18n-title="addLayerTooltip" title="Add Layer"><i class="fa-solid fa-plus"></i></button>
+            <button id="importLayerImgBtn" class="paper-btn icon-sm" data-i18n-title="importLayerImgTooltip" title="Import Image to Layer"><i class="fa-regular fa-image"></i></button>
+            <button id="dupLayerBtn" class="paper-btn icon-sm" data-i18n-title="dupLayerTooltip" title="Duplicate Layer"><i class="fa-regular fa-copy"></i></button>
+            <button id="mergeLayerBtn" class="paper-btn icon-sm" data-i18n-title="mergeLayerTooltip" title="Merge Down"><i class="fa-solid fa-layer-group"></i></button>
+          </div>
+          <div class="layers-footer-group">
+            <button id="lockAlphaLayerBtn" class="paper-btn icon-sm" data-i18n-title="lockAlphaTooltip" title="Lock Alpha (Protect Transparency)"><i class="fa-solid fa-lock"></i></button>
+            <button id="clipLayerBtn" class="paper-btn icon-sm" data-i18n-title="clipLayerTooltip" title="Clip to Layer Below"><i class="fa-solid fa-crop-simple"></i></button>
+            <button id="delLayerBtn" class="paper-btn icon-sm" data-i18n-title="delLayerTooltip" title="Delete Layer"><i class="fa-regular fa-trash-can"></i></button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Middle Area: Compositor Mode (Same Project, Dedicated Post-Processing View) -->
+    <div id="compositorMiddle" class="ws-middle hidden">
+      <!-- Left Sidebar: Animation Presets & Scope -->
+      <aside class="comp-left-sidebar">
+        <div class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title" data-i18n="compScopeTitle">Compositor Scope</span>
+          </div>
+          <div class="comp-scope-row">
+            <button id="compScopeGlobalBtn" type="button" class="paper-btn active" style="flex:1;font-size:12px;" data-i18n="compScopeGlobal">All Screens</button>
+            <button id="compScopeScreenBtn" type="button" class="paper-btn" style="flex:1;font-size:12px;" data-i18n="compScopeScreen">This Screen</button>
+          </div>
+          <div class="comp-master-row">
+            <button id="compEnableBtn" type="button" class="paper-btn" style="flex:1;font-size:12px;">
+              <i class="fa-solid fa-power-off"></i>
+              <span id="compEnableLabel" data-i18n="compOffLabel">Compositor: OFF</span>
+            </button>
+            <button id="compResetBtn" type="button" class="paper-btn icon-sm" data-i18n-title="compResetTooltip" title="Reset Effects">
+              <i class="fa-solid fa-rotate-left"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title" data-i18n="compPresetsTitle">Animation Presets</span>
+            <button id="compSavePresetBtn" type="button" class="paper-btn icon-sm" data-i18n-title="compSavePresetTooltip" title="Save Current Settings as Custom Preset">
+              <i class="fa-solid fa-plus"></i>
+            </button>
+          </div>
+          <div id="compPresetsList" class="comp-presets-list"></div>
+        </div>
+      </aside>
+
+      <!-- Center: Live Composited Preview with Before/After Split -->
+      <main class="comp-viewport">
+        <div class="comp-preview-stage">
+          <div id="compCanvasWrap" class="comp-canvas-wrap">
+            <canvas id="compPreviewCanvas"></canvas>
+            <div id="compSplitLine" class="comp-split-line hidden">
+              <div class="comp-split-knob"><i class="fa-solid fa-arrows-left-right"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="comp-viewport-hud">
+          <button id="compSplitToggleBtn" type="button" class="paper-btn" style="padding:3px 9px;font-size:12px;">
+            <i class="fa-solid fa-table-columns"></i>
+            <span data-i18n="compBeforeAfter">Before / After</span>
+          </button>
+          <span id="compHudInfo" class="comp-hud-info">Screen 1 · Frame 1/1</span>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Modular Effect Sliders -->
+      <aside class="comp-right-sidebar">
+        <div class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title" data-i18n="compBloomSection">Glow / Bloom</span>
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compBloomIntensity">Intensity</span>
+              <span id="compValBloomIntensity" class="control-val">0%</span>
+            </div>
+            <input id="compBloomIntensity" class="paper-slider" type="range" min="0" max="100" value="0" />
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compBloomRadius">Radius</span>
+              <span id="compValBloomRadius" class="control-val">14 px</span>
+            </div>
+            <input id="compBloomRadius" class="paper-slider" type="range" min="2" max="40" value="14" />
+          </div>
+        </div>
+
+        <div class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title" data-i18n="compColorSection">Color Grading</span>
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compBrightness">Brightness</span>
+              <span id="compValBrightness" class="control-val">100%</span>
+            </div>
+            <input id="compBrightness" class="paper-slider" type="range" min="50" max="150" value="100" />
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compContrast">Contrast</span>
+              <span id="compValContrast" class="control-val">100%</span>
+            </div>
+            <input id="compContrast" class="paper-slider" type="range" min="50" max="160" value="100" />
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compSaturation">Saturation</span>
+              <span id="compValSaturation" class="control-val">100%</span>
+            </div>
+            <input id="compSaturation" class="paper-slider" type="range" min="0" max="200" value="100" />
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compTemperature">Temperature</span>
+              <span id="compValTemperature" class="control-val">0</span>
+            </div>
+            <input id="compTemperature" class="paper-slider" type="range" min="-50" max="50" value="0" />
+          </div>
+        </div>
+
+        <div class="sidebar-panel">
+          <div class="panel-header">
+            <span class="panel-title" data-i18n="compOpticsSection">Lens & Texture</span>
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compChromatic">Chromatic Aberration</span>
+              <span id="compValChromatic" class="control-val">0 px</span>
+            </div>
+            <input id="compChromatic" class="paper-slider" type="range" min="0" max="8" value="0" />
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compGrain">Film Grain / Paper</span>
+              <span id="compValGrain" class="control-val">0%</span>
+            </div>
+            <input id="compGrain" class="paper-slider" type="range" min="0" max="60" value="0" />
+          </div>
+          <div class="control-row">
+            <button id="compGrainAnimBtn" type="button" class="paper-btn active" style="width:100%;font-size:11px;padding:4px 8px;">
+              <i class="fa-solid fa-film"></i>
+              <span data-i18n="compGrainAnimated">Animated Grain per Frame</span>
+            </button>
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compVignette">Vignette</span>
+              <span id="compValVignette" class="control-val">0%</span>
+            </div>
+            <input id="compVignette" class="paper-slider" type="range" min="0" max="100" value="0" />
+          </div>
+          <div class="control-row">
+            <div class="control-label-line">
+              <span data-i18n="compSoftFocus">Soft Focus</span>
+              <span id="compValSoftFocus" class="control-val">0</span>
+            </div>
+            <input id="compSoftFocus" class="paper-slider" type="range" min="0" max="8" step="0.5" value="0" />
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Timeline Resize Handle -->
+    <div id="resizerBottom" class="panel-resizer-h" title="Drag to resize"></div>
+
+    <!-- Bottom Timeline -->
+    <section id="timelinePanel" class="ws-timeline">
+      <div class="timeline-toolbar">
+        <!-- Playback Controls -->
+        <div class="timeline-group">
+          <button id="tlStartBtn" class="paper-btn icon-sm" data-i18n-title="goStartTooltip" title="Go to Start"><i class="fa-solid fa-backward-fast"></i></button>
+          <button id="tlPrevBtn" class="paper-btn icon-sm" data-i18n-title="prevFrameTooltip" title="Previous Frame (←)"><i class="fa-solid fa-backward-step"></i></button>
+          <button id="tlPlayBtn" class="paper-btn icon-sm primary" data-i18n-title="playTooltip" title="Play / Stop (Ctrl+Enter)"><i class="fa-solid fa-play"></i></button>
+          <button id="tlNextBtn" class="paper-btn icon-sm" data-i18n-title="nextFrameTooltip" title="Next Frame (→)"><i class="fa-solid fa-forward-step"></i></button>
+          <button id="tlEndBtn" class="paper-btn icon-sm" data-i18n-title="goEndTooltip" title="Go to End"><i class="fa-solid fa-forward-fast"></i></button>
+          <div class="timeline-sep"></div>
+          <div class="fps-control">
+            <span>FPS</span>
+            <input id="tlFpsInput" class="fps-input" type="number" min="1" max="60" value="12" />
+          </div>
+        </div>
+
+        <!-- Frame Management -->
+        <div class="timeline-group">
+          <button id="tlAddFrameBtn" class="paper-btn icon-sm" data-i18n-title="addFrameTooltip" title="Add Frame (A)"><i class="fa-solid fa-plus"></i></button>
+          <button id="tlDupFrameBtn" class="paper-btn icon-sm" data-i18n-title="dupFrameTooltip" title="Duplicate Selected Frames (D)"><i class="fa-regular fa-copy"></i></button>
+          <button id="tlDupReverseFrameBtn" class="paper-btn icon-sm" data-i18n-title="dupReverseFrameTooltip" title="Duplicate Selected Frames Reversed (Ping-Pong)"><i class="fa-solid fa-retweet"></i></button>
+          <button id="tlDelFrameBtn" class="paper-btn icon-sm" data-i18n-title="delFrameTooltip" title="Delete Selected Frames"><i class="fa-regular fa-trash-can"></i></button>
+          <div class="timeline-sep"></div>
+          <button id="tlSelectAllBtn" class="paper-btn icon-sm" data-i18n-title="selectAllTooltip" title="Select All / Clear Selection"><i class="fa-solid fa-check-double"></i></button>
+          <button id="tlMoveLeftBtn" class="paper-btn icon-sm" data-i18n-title="moveLeftTooltip" title="Move Selected Frames Left"><i class="fa-solid fa-arrow-left"></i></button>
+          <button id="tlMoveRightBtn" class="paper-btn icon-sm" data-i18n-title="moveRightTooltip" title="Move Selected Frames Right"><i class="fa-solid fa-arrow-right"></i></button>
+          <button id="tlReverseBtn" class="paper-btn icon-sm" data-i18n-title="reverseTooltip" title="Reverse Selected Frames Order"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+        </div>
+
+        <!-- Onion Skin -->
+        <div class="timeline-group">
+          <button id="tlOnionToggleBtn" class="paper-btn" style="padding:3px 9px;font-size:12px;" data-i18n-title="onionToggleTooltip" title="Toggle Onion Skin">
+            <span class="onion-indicator">
+              <span class="dot-prev"></span>
+              <span class="dot-next"></span>
+            </span>
+            <span data-i18n="onionSkinLabel">Onion Skin</span>
+          </button>
+          <button id="tlOnionSettingsBtn" class="paper-btn icon-sm" data-i18n-title="onionSettingsTooltip" title="Onion Skin Settings">
+            <i class="fa-solid fa-sliders"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="timeline-track-wrap">
+        <div id="timelineFrames" class="timeline-frames"></div>
+      </div>
+
+      <!-- Screen Strip (Multiple Timelines / Screens) -->
+      <div class="screen-bar">
+        <div class="screen-bar-label">
+          <i class="fa-solid fa-clapperboard"></i>
+          <span data-i18n="screensLabel">Screens</span>
+        </div>
+        <div id="screenTabs" class="screen-tabs"></div>
+        <div class="screen-bar-actions">
+          <button id="addScreenBtn" class="paper-btn icon-sm" data-i18n-title="addScreenTooltip" title="Add Screen">
+            <i class="fa-solid fa-plus"></i>
+          </button>
+          <button id="dupScreenBtn" class="paper-btn icon-sm" data-i18n-title="dupScreenTooltip" title="Duplicate Active Screen">
+            <i class="fa-regular fa-copy"></i>
+          </button>
+          <button id="delScreenBtn" class="paper-btn icon-sm" data-i18n-title="delScreenTooltip" title="Delete Active Screen">
+            <i class="fa-regular fa-trash-can"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDITING MODE VIEW (Simple Multi-Track NLE Video Editor) -->
+    <div id="editingView" class="editing-view hidden">
+      <div class="edit-top-area">
+        <!-- Left Panel: Project Screens & Add Media -->
+        <aside class="edit-left-panel">
+          <div class="sidebar-panel">
+            <div class="panel-header">
+              <span class="panel-title" data-i18n="editAddMediaTitle">Add Media</span>
+            </div>
+            <div class="edit-add-grid">
+              <button id="editAddImageBtn" type="button" class="paper-btn" style="font-size:12px;">
+                <i class="fa-regular fa-image"></i>
+                <span data-i18n="editAddImage">Image</span>
+              </button>
+              <button id="editAddVideoBtn" type="button" class="paper-btn" style="font-size:12px;">
+                <i class="fa-solid fa-video"></i>
+                <span data-i18n="editAddVideo">Video</span>
+              </button>
+              <button id="editAddTextBtn" type="button" class="paper-btn" style="font-size:12px;">
+                <i class="fa-solid fa-font"></i>
+                <span data-i18n="editAddText">Text</span>
+              </button>
+              <button id="editAddAudioBtn" type="button" class="paper-btn" style="font-size:12px;">
+                <i class="fa-solid fa-music"></i>
+                <span data-i18n="editAddAudio">Audio</span>
+              </button>
+              <button id="editDubBtn" type="button" class="paper-btn edit-dub-btn" style="grid-column:1 / -1;font-size:12px;">
+                <i class="fa-solid fa-microphone"></i>
+                <span id="editDubLabel" data-i18n="editDubStart">Voice Dubbing</span>
+              </button>
+            </div>
+            <div id="editDubMeterWrap" class="edit-dub-meter hidden">
+              <div id="editDubMeterFill" class="edit-dub-meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="sidebar-panel" style="flex:1;overflow-y:auto;">
+            <div class="panel-header">
+              <span class="panel-title" data-i18n="editScreensBinTitle">Composited Screens</span>
+              <button id="editSyncScreensBtn" type="button" class="paper-btn icon-sm" data-i18n-title="editSyncScreensTooltip" title="Sync All Screens to Timeline">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+            </div>
+            <div id="editScreensBin" class="edit-screens-bin"></div>
+          </div>
+        </aside>
+
+        <!-- Center: Final Video Preview Monitor -->
+        <main class="edit-monitor">
+          <div class="edit-preview-stage">
+            <div class="edit-canvas-wrap">
+              <canvas id="editPreviewCanvas"></canvas>
+            </div>
+          </div>
+          <div class="edit-transport-bar">
+            <div class="timeline-group">
+              <button id="editStartBtn" type="button" class="paper-btn icon-sm" data-i18n-title="goStartTooltip" title="Go to Start">
+                <i class="fa-solid fa-backward-fast"></i>
+              </button>
+              <button id="editPlayBtn" type="button" class="paper-btn icon-sm primary" data-i18n-title="playTooltip" title="Play / Stop (Space)">
+                <i class="fa-solid fa-play"></i>
+              </button>
+              <div class="timeline-sep"></div>
+              <button id="editUndoBtn" type="button" class="paper-btn icon-sm" title="Undo (Ctrl+Z)">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+              <button id="editRedoBtn" type="button" class="paper-btn icon-sm" title="Redo (Ctrl+Shift+Z)">
+                <i class="fa-solid fa-rotate-right"></i>
+              </button>
+              <div class="timeline-sep"></div>
+              <button id="editSplitBtn" type="button" class="paper-btn" style="padding:3px 8px;font-size:11px;" data-i18n-title="editSplitTooltip" title="Cut / Split Clip at Playhead">
+                <i class="fa-solid fa-scissors"></i>
+                <span data-i18n="editSplitLabel">Cut</span>
+              </button>
+              <span id="editTimeDisplay" class="edit-time-display">00:00.0 / 00:01.0</span>
+            </div>
+            <div class="timeline-group">
+              <span class="control-val" data-i18n="zoomLabel">Zoom</span>
+              <input id="editZoomSlider" class="paper-slider" style="width:90px;" type="range" min="40" max="220" value="90" />
+            </div>
+          </div>
+        </main>
+
+        <!-- Right Panel: Clip Properties Inspector -->
+        <aside class="edit-right-panel">
+          <div class="panel-header" style="padding:10px;border-bottom:1.5px solid var(--border-ink);margin-bottom:0;">
+            <span class="panel-title" data-i18n="editPropsTitle">Clip Properties</span>
+            <div id="editClipQuickActions" class="hidden" style="display:flex;gap:4px;">
+              <button id="editSplitClipBtn" type="button" class="paper-btn icon-sm" data-i18n-title="editSplitTooltip" title="Cut / Split Clip at Playhead">
+                <i class="fa-solid fa-scissors"></i>
+              </button>
+              <button id="editDupClipBtn" type="button" class="paper-btn icon-sm" data-i18n-title="editDupClipTooltip" title="Duplicate Clip">
+                <i class="fa-regular fa-copy"></i>
+              </button>
+              <button id="editDelClipBtn" type="button" class="paper-btn icon-sm" data-i18n-title="editDelClipTooltip" title="Delete Clip">
+                <i class="fa-regular fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+          <div id="editPropsBody" class="edit-props-body">
+            <p class="tool-ctrl-hint" data-i18n="editSelectClipHint">Select a clip on the timeline to edit its properties.</p>
+          </div>
+        </aside>
+      </div>
+
+      <!-- Bottom: Multi-Track NLE Timeline -->
+      <section class="edit-timeline-panel">
+        <div class="edit-tracks-layout">
+          <div class="edit-track-headers">
+            <div class="edit-ruler-corner">TIME</div>
+            <div class="edit-track-label" data-track-header="text"><i class="fa-solid fa-font"></i><span data-i18n="trackText">Text</span></div>
+            <div class="edit-track-label" data-track-header="overlay"><i class="fa-regular fa-images"></i><span data-i18n="trackOverlay">Overlay</span></div>
+            <div class="edit-track-label" data-track-header="screen"><i class="fa-solid fa-clapperboard"></i><span data-i18n="trackAnimation">Animation</span></div>
+            <div class="edit-track-label" data-track-header="audio"><i class="fa-solid fa-music"></i><span data-i18n="trackAudio">Audio</span></div>
+          </div>
+          <div id="editTracksScroll" class="edit-tracks-scroll">
+            <div id="editTracksCanvas" class="edit-tracks-canvas">
+              <div id="editRuler" class="edit-ruler"></div>
+              <div class="edit-track-lane" data-track="text"></div>
+              <div class="edit-track-lane" data-track="overlay"></div>
+              <div class="edit-track-lane" data-track="screen"></div>
+              <div class="edit-track-lane" data-track="audio"></div>
+              <div id="editPlayhead" class="edit-playhead"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Hidden File Inputs -->
+  <input id="openProjectFileInput" type="file" accept=".alf,.json,.alf.json" class="hidden" />
+  <input id="layerImageFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="editImageFileInput" type="file" accept="image/*" class="hidden" />
+  <input id="editVideoFileInput" type="file" accept="video/*" class="hidden" />
+  <input id="editAudioFileInput" type="file" accept="audio/*" class="hidden" />
+  <input id="projectThumbFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Custom Dialog & Toast Roots -->
+  <div id="dialogRoot"></div>
+  <div id="toastRoot" class="toast-container"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
