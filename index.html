@@ -71,6 +71,7 @@
 
     html {
       scroll-behavior: smooth;
+      overflow-x: hidden;
     }
 
     body {
@@ -83,6 +84,8 @@
       background-size: 20px 20px;
       -webkit-font-smoothing: antialiased;
       min-height: 100vh;
+      overflow-x: hidden;
+      width: 100%;
     }
 
     a {
@@ -251,6 +254,13 @@
       grid-template-columns: 1.05fr 1fr;
       gap: 40px;
       align-items: center;
+    }
+
+    .hero-grid > *,
+    .modes-grid > *,
+    .highlights-grid > *,
+    .download-grid > * {
+      min-width: 0;
     }
 
     .hero-eyebrow {
@@ -691,8 +701,12 @@
     }
 
     @media (max-width: 920px) {
+      .hero {
+        padding: 40px 0 36px;
+      }
       .hero-grid {
         grid-template-columns: 1fr;
+        gap: 28px;
       }
       .modes-grid {
         grid-template-columns: 1fr;
@@ -708,9 +722,132 @@
       }
     }
 
-    @media (max-width: 520px) {
+    @media (max-width: 640px) {
+      .container {
+        padding: 0 14px;
+      }
+      .navbar {
+        height: 56px;
+      }
+      .navbar-inner {
+        gap: 8px;
+      }
+      .brand {
+        font-size: 18px;
+        gap: 7px;
+      }
+      .brand-icon {
+        width: 26px;
+        height: 26px;
+      }
+      .brand-ver {
+        display: none;
+      }
+      .nav-actions {
+        gap: 6px;
+      }
+      .nav-actions .paper-btn.primary span {
+        display: none;
+      }
+      .nav-actions .paper-btn.primary {
+        width: 34px;
+        height: 34px;
+        padding: 0;
+      }
+      .paper-btn.icon-only {
+        width: 34px;
+        height: 34px;
+      }
+      .hero {
+        padding: 28px 0 28px;
+      }
+      .hero-title {
+        font-size: 28px;
+        line-height: 1.16;
+      }
+      .hero-subtitle {
+        font-size: 14.5px;
+        margin-bottom: 20px;
+      }
+      .hero-cta-row {
+        flex-direction: column;
+        gap: 10px;
+      }
+      .hero-cta-row .paper-btn {
+        width: 100%;
+        padding: 11px 14px;
+      }
+      .hero-meta {
+        gap: 10px 14px;
+        font-size: 11.5px;
+      }
+      .app-mockup {
+        box-shadow: var(--shadow-paper);
+      }
+      .mockup-topbar {
+        padding: 7px 9px;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .mockup-topbar > div:last-child {
+        display: none !important;
+      }
+      .mockup-tab {
+        padding: 3px 7px;
+        font-size: 10.5px;
+      }
+      .mockup-pegbar {
+        gap: 28px;
+        top: 6px;
+      }
+      .mockup-sound-btn {
+        right: 8px;
+        bottom: 8px;
+        padding: 4px 8px;
+        font-size: 10.5px;
+      }
+      .mockup-statusbar {
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 10.5px;
+        padding: 7px 10px;
+      }
+      .section {
+        padding: 34px 0;
+      }
+      .section-header {
+        margin-bottom: 24px;
+      }
+      .section-title {
+        font-size: 23px;
+      }
+      .section-desc {
+        font-size: 14px;
+      }
+      .mode-card,
+      .download-card {
+        padding: 18px;
+      }
       .highlights-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .highlight-card {
+        padding: 16px;
+      }
+      .oss-banner {
+        padding: 16px;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .oss-banner .paper-btn {
+        width: 100%;
+        justify-content: center;
+      }
+      .footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
       }
     }
   </style>
@@ -736,6 +873,10 @@
         <button id="themeToggleBtn" type="button" class="paper-btn icon-only" title="Toggle Light / Dark Theme">
           <i class="fa-solid fa-moon"></i>
         </button>
+        <a href="#download" class="paper-btn primary sm">
+          <i class="fa-solid fa-download"></i>
+          <span data-i18n="navDownloadBtn">Download</span>
+        </a>
       </div>
     </div>
   </header>
