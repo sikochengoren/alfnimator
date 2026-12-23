@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alfnimator — 2D Animation, Compositing &amp; Video Editing Studio</title>
+  <meta name="description" content="Alfnimator is a free, open-source, local offline 2D animation, compositing, and video editing desktop app for Windows with PaperStyle UI." />
+  <link rel="icon" type="image/png" href="public/assets/logo-icon.png" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" />
+  <style>
+    /* Alfnimator v2026.12.20 — PaperStyle Landing Page (Black & White) */
+    @font-face {
+      font-family: 'Futura Handwritten';
+      src: local('Futura Handwritten'), local('FuturaHandwritten');
+      font-display: swap;
+    }
+
+    :root {
+      --font-main: 'Futura Handwritten', 'Futura', 'Segoe Print', 'Trebuchet MS', sans-serif;
+      --font-mono: 'Consolas', 'Courier New', monospace;
+
+      --bg-app: #f6f5f0;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f0efe9;
+      --bg-hover: #e9e8e0;
+      --bg-active: #141414;
+
+      --text-primary: #141414;
+      --text-secondary: #52524c;
+      --text-muted: #7e7e76;
+      --text-inverse: #ffffff;
+
+      --border-ink: #141414;
+      --border-soft: #cfcec5;
+      --shadow-paper-sm: 2px 2px 0px #141414;
+      --shadow-paper: 3px 3px 0px #141414;
+      --shadow-paper-lg: 6px 6px 0px #141414;
+
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+
+      --onion-prev: #22c55e;
+      --onion-next: #ef4444;
+    }
+
+    [data-theme="dark"] {
+      --bg-app: #121212;
+      --bg-surface: #1b1b1b;
+      --bg-surface-alt: #242424;
+      --bg-hover: #2d2d2d;
+      --bg-active: #f4f4f0;
+
+      --text-primary: #f4f4f0;
+      --text-secondary: #b8b8b0;
+      --text-muted: #808078;
+      --text-inverse: #121212;
+
+      --border-ink: #e8e8e2;
+      --border-soft: #3a3a36;
+      --shadow-paper-sm: 2px 2px 0px #000000;
+      --shadow-paper: 3px 3px 0px #000000;
+      --shadow-paper-lg: 6px 6px 0px #000000;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-main);
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background-color: var(--bg-app);
+      background-image: radial-gradient(var(--border-soft) 1px, transparent 1px);
+      background-size: 20px 20px;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* PaperStyle Controls */
+    .paper-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-paper-sm);
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.12s ease;
+    }
+
+    .paper-btn:hover {
+      background: var(--bg-hover);
+      transform: translate(-1px, -1px);
+      box-shadow: var(--shadow-paper);
+    }
+
+    .paper-btn:active {
+      transform: translate(1px, 1px);
+      box-shadow: none;
+    }
+
+    .paper-btn.primary {
+      background: var(--bg-active);
+      color: var(--text-inverse);
+    }
+
+    .paper-btn.primary:hover {
+      opacity: 0.92;
+      background: var(--bg-active);
+    }
+
+    .paper-btn.sm {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    .paper-btn.icon-only {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+    }
+
+    .paper-card {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-paper);
+    }
+
+    .paper-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-ink);
+      border-radius: 999px;
+      box-shadow: var(--shadow-paper-sm);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: 62px;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border-ink);
+    }
+
+    .navbar-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1.5px solid var(--border-ink);
+      object-fit: cover;
+    }
+
+    .brand-ver {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      background: var(--bg-surface-alt);
+      border: 1.5px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .nav-links a {
+      color: var(--text-secondary);
+      transition: color 0.12s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 64px 0 56px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      margin-bottom: 16px;
+    }
+
+    .hero-title {
+      font-size: clamp(32px, 4.4vw, 48px);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: 16px;
+    }
+
+    .hero-subtitle {
+      font-size: 16px;
+      color: var(--text-secondary);
+      margin-bottom: 26px;
+      max-width: 520px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .hero-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Desktop App Preview Mockup */
+    .app-mockup {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-ink);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-paper-lg);
+      overflow: hidden;
+    }
+
+    .mockup-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border-bottom: 2px solid var(--border-ink);
+      gap: 8px;
+    }
+
+    .mockup-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .mockup-left img {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+    }
+
+    .mockup-tabs {
+      display: flex;
+      gap: 3px;
+      padding: 2px;
+      background: var(--bg-surface-alt);
+      border: 1.5px solid var(--border-ink);
+      border-radius: var(--radius-sm);
+    }
+
+    .mockup-tab {
+      border: none;
+      background: transparent;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 3px;
+      cursor: pointer;
+      color: var(--text-secondary);
+    }
+
+    .mockup-tab.active {
+      background: var(--bg-active);
+      color: var(--text-inverse);
+    }
+
+    .mockup-stage {
+      position: relative;
+      background: #000000;
+      aspect-ratio: 16 / 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .mockup-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Pegbar overlay hint (Japanese Douga/Genga paper flair) */
+    .mockup-pegbar {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 54px;
+      pointer-events: none;
+      opacity: 0.32;
+    }
+
+    .peg-slot {
+      width: 24px;
+      height: 5px;
+      border-radius: 3px;
+      border: 1.5px solid #ffffff;
+    }
+
+    .peg-hole {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1.5px solid #ffffff;
+    }
+
+    .mockup-sound-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: rgba(20, 20, 20, 0.85);
+      color: #ffffff;
+      border: 1.5px solid rgba(255, 255, 255, 0.75);
+      border-radius: var(--radius-sm);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    .mockup-sound-btn:hover {
+      background: #ffffff;
+      color: #141414;
+    }
+
+    .mockup-statusbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      background: var(--bg-surface-alt);
+      border-top: 2px solid var(--border-ink);
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .onion-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid var(--border-ink);
+      display: inline-block;
+    }
+
+    .dot.prev { background: var(--onion-prev); }
+    .dot.next { background: var(--onion-next); }
+
+    /* Sections */
+    .section {
+      padding: 56px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 660px;
+      margin: 0 auto 36px;
+    }
+
+    .section-title {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 15px;
+    }
+
+    /* 3-Mode Cards */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .mode-card {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mode-card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mode-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: var(--bg-active);
+      color: var(--text-inverse);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .mode-card h3 {
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .mode-card p {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .mode-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    .mode-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .mode-list i {
+      margin-top: 3px;
+      font-size: 11px;
+    }
+
+    /* Highlights Strip */
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .highlight-card {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .highlight-card i {
+      font-size: 20px;
+    }
+
+    .highlight-card h4 {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .highlight-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Download Section */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    .download-card {
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .download-card.recommended {
+      box-shadow: var(--shadow-paper-lg);
+    }
+
+    .rec-badge {
+      position: absolute;
+      top: -13px;
+      right: 18px;
+      padding: 3px 10px;
+      background: var(--bg-active);
+      color: var(--text-inverse);
+      border: 2px solid var(--border-ink);
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+    }
+
+    .dl-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .dl-title-row h3 {
+      font-size: 21px;
+      font-weight: 800;
+    }
+
+    .dl-filename {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 5px 8px;
+      background: var(--bg-surface-alt);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      word-break: break-all;
+    }
+
+    .dl-perks {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      flex: 1;
+    }
+
+    .dl-perks li {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dl-btn-full {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 15px;
+    }
+
+    .oss-banner {
+      max-width: 880px;
+      margin: 26px auto 0;
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .oss-text {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 40px;
+      background: var(--bg-surface);
+      border-top: 2px solid var(--border-ink);
+      padding: 20px 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .footer-brand img {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+    }
+
+    @media (max-width: 920px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+      .modes-grid {
+        grid-template-columns: 1fr;
+      }
+      .highlights-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .download-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links {
+        display: none;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .highlights-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#" class="brand">
+        <img class="brand-icon" src="public/assets/logo-icon.png" alt="Alfnimator Logo" />
+        <span>Alfnimator</span>
+        <span class="brand-ver">v2026.12.20</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#modes" data-i18n="navModes">Studio Modes</a>
+        <a href="#highlights" data-i18n="navHighlights">Highlights</a>
+        <a href="#download" data-i18n="navDownload">Download</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="langToggleBtn" type="button" class="paper-btn sm" title="Switch Language (EN / ID)">EN</button>
+        <button id="themeToggleBtn" type="button" class="paper-btn icon-only" title="Toggle Light / Dark Theme">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+        <a href="#download" class="paper-btn primary sm">
+          <i class="fa-solid fa-download"></i>
+          <span data-i18n="navDownloadBtn">Download</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="paper-pill">
+            <i class="fa-solid fa-feather-pointed"></i>
+            <span data-i18n="heroBadge">100% Offline · Open Source · Windows Desktop</span>
+          </span>
+        </div>
+
+        <h1 class="hero-title" data-i18n="heroTitle">
+          2D Animation, Compositing &amp; Video Editing — in One PaperStyle Studio.
+        </h1>
+
+        <p class="hero-subtitle" data-i18n="heroSubtitle">
+          Built by an illustrator &amp; animator for fast, distraction-free frame-by-frame animation. Draw crisp anime line art, composite cinematic glow, dub clean vocals, and export to MP4 or GIF — completely offline.
+        </p>
+
+        <div class="hero-cta-row">
+          <a
+            href="https://github.com/sikochengoren/alfnimator/releases/download/v2026.12.20/Alfnimator-Setup-2026.12.20.exe"
+            class="paper-btn primary"
+          >
+            <i class="fa-brands fa-windows"></i>
+            <span data-i18n="heroBtnSetup">Download Installer (.exe)</span>
+          </a>
+          <a
+            href="https://github.com/sikochengoren/alfnimator/releases/download/v2026.12.20/Alfnimator-2026.12.20-portable.exe"
+            class="paper-btn"
+          >
+            <i class="fa-solid fa-box-archive"></i>
+            <span data-i18n="heroBtnPortable">Portable (.exe)</span>
+          </a>
+        </div>
+
+        <div class="hero-meta">
+          <span><i class="fa-solid fa-tag"></i> v2026.12.20</span>
+          <span><i class="fa-brands fa-windows"></i> Windows 10 / 11 (x64)</span>
+          <span><i class="fa-solid fa-scale-balanced"></i> MIT License</span>
+        </div>
+      </div>
+
+      <!-- PaperStyle App Window Mockup using public/assets -->
+      <div class="app-mockup">
+        <div class="mockup-topbar">
+          <div class="mockup-left">
+            <img src="public/assets/logo-icon.png" alt="" />
+            <span>Alfnimator</span>
+          </div>
+          <div class="mockup-tabs" role="tablist">
+            <button type="button" class="mockup-tab active" data-preview="animate">Animate</button>
+            <button type="button" class="mockup-tab" data-preview="composite">Composite</button>
+            <button type="button" class="mockup-tab" data-preview="editing">Editing</button>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);display:flex;gap:7px;">
+            <i class="fa-solid fa-play"></i>
+            <i class="fa-solid fa-film"></i>
+          </div>
+        </div>
+
+        <div class="mockup-stage">
+          <div class="mockup-pegbar" aria-hidden="true">
+            <span class="peg-slot"></span>
+            <span class="peg-hole"></span>
+            <span class="peg-slot"></span>
+          </div>
+          <img
+            id="heroMotionImg"
+            src="public/assets/Alfnimation%20Motion.gif"
+            alt="Alfnimator Motion Preview"
+            onerror="this.onerror=null;this.src='public/assets/Alfnimation%20Logo.png';"
+          />
+          <button id="playRingtoneBtn" type="button" class="mockup-sound-btn">
+            <i class="fa-solid fa-volume-high"></i>
+            <span data-i18n="playJingleBtn">Play Startup Sound</span>
+          </button>
+        </div>
+
+        <div class="mockup-statusbar">
+          <span id="mockupStatusText">Mode: Animate · Rope Stabilizer · 60fps Keyframes</span>
+          <span class="onion-dots">
+            <span class="dot prev"></span>
+            <span class="dot next"></span>
+            <span>Onion Skin</span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 STUDIO MODES -->
+  <section id="modes" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="modesTitle">One Project. Three Complete Modes.</h2>
+        <p class="section-desc" data-i18n="modesDesc">
+          Switch seamlessly between drawing frames, post-processing your scenes, and assembling your final cut with audio — without leaving Alfnimator.
+        </p>
+      </div>
+
+      <div class="modes-grid">
+        <!-- Animate -->
+        <article class="paper-card mode-card">
+          <div class="mode-card-head">
+            <div class="mode-icon-box"><i class="fa-solid fa-paintbrush"></i></div>
+            <h3>Animate</h3>
+          </div>
+          <p data-i18n="modeAnimateDesc">
+            Responsive frame-by-frame drawing engineered for anime &amp; hand-drawn workflows.
+          </p>
+          <ul class="mode-list">
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featAnim1">Rope (lazy-brush) Stabilizer, Hard Edge line art &amp; Tapered Ends</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featAnim2">Crisp pixel zoom + pixel-perfect Bucket Fill (Anime &amp; Smooth presets)</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featAnim3">Per-frame Layers with Pin (Global), Lock Alpha &amp; Clipping Mask</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featAnim4">Multi-Screen timeline, hold duration &amp; 60fps Smooth Keyframes</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featAnim5">Japanese Animation Paper template (Douga/Genga) &amp; Onion Skin</span></li>
+          </ul>
+        </article>
+
+        <!-- Composite -->
+        <article class="paper-card mode-card">
+          <div class="mode-card-head">
+            <div class="mode-icon-box"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+            <h3>Composite</h3>
+          </div>
+          <p data-i18n="modeCompDesc">
+            Polish your animation with cinema-grade post-processing before exporting.
+          </p>
+          <ul class="mode-list">
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featComp1">Anime presets: Cel Glow, Retro 90s, Noir Ink &amp; custom presets</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featComp2">Bloom / Glow, Chromatic Aberration, Film Grain &amp; Vignette</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featComp3">Live interactive Before / After split-screen preview</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featComp4">Apply globally across all screens or per-screen overrides</span></li>
+          </ul>
+        </article>
+
+        <!-- Editing -->
+        <article class="paper-card mode-card">
+          <div class="mode-card-head">
+            <div class="mode-icon-box"><i class="fa-solid fa-scissors"></i></div>
+            <h3>Editing</h3>
+          </div>
+          <p data-i18n="modeEditDesc">
+            Assemble composited screens with overlays, titles, and clean vocal dubbing.
+          </p>
+          <ul class="mode-list">
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featEdit1">Multi-track timeline with auto-stacked lanes &amp; Cut at playhead</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featEdit2">Image &amp; video overlays with Green Screen Chroma Key</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featEdit3">Text clips with color picker, border stroke &amp; free canvas drag</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="featEdit4">Built-in Voice Dubbing with non-destructive Clean Vocal DSP</span></li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HIGHLIGHTS -->
+  <section id="highlights" class="section" style="padding-top:16px;">
+    <div class="container">
+      <div class="highlights-grid">
+        <div class="paper-card highlight-card">
+          <i class="fa-solid fa-film"></i>
+          <h4 data-i18n="hl1Title">MP4 &amp; Animated GIF</h4>
+          <p data-i18n="hl1Desc">Export H.264 MP4 with audio, custom loop counts, or lightweight GIF89a animations directly offline.</p>
+        </div>
+        <div class="paper-card highlight-card">
+          <i class="fa-solid fa-video"></i>
+          <h4 data-i18n="hl2Title">Auto Timelapse</h4>
+          <p data-i18n="hl2Desc">Captures every stroke lightly in the background so you can export 15s/30s/60s speedpaint videos.</p>
+        </div>
+        <div class="paper-card highlight-card">
+          <i class="fa-solid fa-file-shield"></i>
+          <h4 data-i18n="hl3Title">Encrypted .alf Format</h4>
+          <p data-i18n="hl3Desc">Compact single-file projects stored in your chosen folder with double-click Windows association.</p>
+        </div>
+        <div class="paper-card highlight-card">
+          <i class="fa-solid fa-bolt"></i>
+          <h4 data-i18n="hl4Title">Zero Subscriptions</h4>
+          <p data-i18n="hl4Desc">No cloud lock-in, no account required, bilingual EN/ID UI, and Light/Dark PaperStyle themes.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD SECTION -->
+  <section id="download" class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title" data-i18n="dlTitle">Download Alfnimator v2026.12.20</h2>
+        <p class="section-desc" data-i18n="dlDesc">
+          Choose the full Windows installer for `.alf` file association, or grab the single-file portable executable to run anywhere.
+        </p>
+      </div>
+
+      <div class="download-grid">
+        <!-- Installer Card -->
+        <div class="paper-card download-card recommended">
+          <span class="rec-badge" data-i18n="dlRecommended">RECOMMENDED</span>
+          <div class="dl-title-row">
+            <h3 data-i18n="dlSetupTitle">Windows Installer</h3>
+            <i class="fa-brands fa-windows" style="font-size:22px;"></i>
+          </div>
+          <div class="dl-filename">Alfnimator-Setup-2026.12.20.exe</div>
+          <ul class="dl-perks">
+            <li><i class="fa-solid fa-check"></i><span data-i18n="dlSetupP1">Registers `.alf` file association (double-click to open)</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="dlSetupP2">Creates Start Menu &amp; Desktop shortcuts</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="dlSetupP3">Custom install folder &amp; clean uninstaller</span></li>
+          </ul>
+          <a
+            href="https://github.com/sikochengoren/alfnimator/releases/download/v2026.12.20/Alfnimator-Setup-2026.12.20.exe"
+            class="paper-btn primary dl-btn-full"
+          >
+            <i class="fa-solid fa-download"></i>
+            <span data-i18n="dlSetupBtn">Download Setup (.exe)</span>
+          </a>
+        </div>
+
+        <!-- Portable Card -->
+        <div class="paper-card download-card">
+          <div class="dl-title-row">
+            <h3 data-i18n="dlPortableTitle">Windows Portable</h3>
+            <i class="fa-solid fa-box-archive" style="font-size:20px;"></i>
+          </div>
+          <div class="dl-filename">Alfnimator-2026.12.20-portable.exe</div>
+          <ul class="dl-perks">
+            <li><i class="fa-solid fa-check"></i><span data-i18n="dlPortP1">Single standalone `.exe` — no installation required</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="dlPortP2">Run directly from any folder or USB drive</span></li>
+            <li><i class="fa-solid fa-check"></i><span data-i18n="dlPortP3">100% offline with all features included</span></li>
+          </ul>
+          <a
+            href="https://github.com/sikochengoren/alfnimator/releases/download/v2026.12.20/Alfnimator-2026.12.20-portable.exe"
+            class="paper-btn dl-btn-full"
+          >
+            <i class="fa-solid fa-download"></i>
+            <span data-i18n="dlPortableBtn">Download Portable (.exe)</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="paper-card oss-banner">
+        <div class="oss-text">
+          <i class="fa-brands fa-github" style="font-size:24px;"></i>
+          <div>
+            <strong data-i18n="ossTitle">Open Source on GitHub</strong>
+            <div style="font-size:12.5px;color:var(--text-secondary);" data-i18n="ossDesc">
+              Inspect the source code, report issues, or follow new releases under the MIT License.
+            </div>
+          </div>
+        </div>
+        <a
+          href="https://github.com/sikochengoren/alfnimator"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="paper-btn sm"
+        >
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+          <span>github.com/sikochengoren/alfnimator</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="public/assets/logo-icon.png" alt="" />
+        <span>Alfnimator v2026.12.20</span>
+      </div>
+      <div>Copyright (c) 2026 Muhammad Alfajri Arraihan</div>
+    </div>
+  </footer>
+
+  <script>
+    // Bilingual EN / ID dictionary
+    const I18N = {
+      en: {
+        navModes: 'Studio Modes',
+        navHighlights: 'Highlights',
+        navDownload: 'Download',
+        navDownloadBtn: 'Download',
+        heroBadge: '100% Offline · Open Source · Windows Desktop',
+        heroTitle: '2D Animation, Compositing & Video Editing — in One PaperStyle Studio.',
+        heroSubtitle: 'Built by an illustrator & animator for fast, distraction-free frame-by-frame animation. Draw crisp anime line art, composite cinematic glow, dub clean vocals, and export to MP4 or GIF — completely offline.',
+        heroBtnSetup: 'Download Installer (.exe)',
+        heroBtnPortable: 'Portable (.exe)',
+        playJingleBtn: 'Play Startup Sound',
+        playingJingleBtn: 'Playing...',
+        modesTitle: 'One Project. Three Complete Modes.',
+        modesDesc: 'Switch seamlessly between drawing frames, post-processing your scenes, and assembling your final cut with audio — without leaving Alfnimator.',
+        modeAnimateDesc: 'Responsive frame-by-frame drawing engineered for anime & hand-drawn workflows.',
+        featAnim1: 'Rope (lazy-brush) Stabilizer, Hard Edge line art & Tapered Ends',
+        featAnim2: 'Crisp pixel zoom + pixel-perfect Bucket Fill (Anime & Smooth presets)',
+        featAnim3: 'Per-frame Layers with Pin (Global), Lock Alpha & Clipping Mask',
+        featAnim4: 'Multi-Screen timeline, hold duration & 60fps Smooth Keyframes',
+        featAnim5: 'Japanese Animation Paper template (Douga/Genga) & Onion Skin',
+        modeCompDesc: 'Polish your animation with cinema-grade post-processing before exporting.',
+        featComp1: 'Anime presets: Cel Glow, Retro 90s, Noir Ink & custom presets',
+        featComp2: 'Bloom / Glow, Chromatic Aberration, Film Grain & Vignette',
+        featComp3: 'Live interactive Before / After split-screen preview',
+        featComp4: 'Apply globally across all screens or per-screen overrides',
+        modeEditDesc: 'Assemble composited screens with overlays, titles, and clean vocal dubbing.',
+        featEdit1: 'Multi-track timeline with auto-stacked lanes & Cut at playhead',
+        featEdit2: 'Image & video overlays with Green Screen Chroma Key',
+        featEdit3: 'Text clips with color picker, border stroke & free canvas drag',
+        featEdit4: 'Built-in Voice Dubbing with non-destructive Clean Vocal DSP',
+        hl1Title: 'MP4 & Animated GIF',
+        hl1Desc: 'Export H.264 MP4 with audio, custom loop counts, or lightweight GIF89a animations directly offline.',
+        hl2Title: 'Auto Timelapse',
+        hl2Desc: 'Captures every stroke lightly in the background so you can export 15s/30s/60s speedpaint videos.',
+        hl3Title: 'Encrypted .alf Format',
+        hl3Desc: 'Compact single-file projects stored in your chosen folder with double-click Windows association.',
+        hl4Title: 'Zero Subscriptions',
+        hl4Desc: 'No cloud lock-in, no account required, bilingual EN/ID UI, and Light/Dark PaperStyle themes.',
+        dlTitle: 'Download Alfnimator v2026.12.20',
+        dlDesc: 'Choose the full Windows installer for .alf file association, or grab the single-file portable executable to run anywhere.',
+        dlRecommended: 'RECOMMENDED',
+        dlSetupTitle: 'Windows Installer',
+        dlSetupP1: 'Registers .alf file association (double-click to open)',
+        dlSetupP2: 'Creates Start Menu & Desktop shortcuts',
+        dlSetupP3: 'Custom install folder & clean uninstaller',
+        dlSetupBtn: 'Download Setup (.exe)',
+        dlPortableTitle: 'Windows Portable',
+        dlPortP1: 'Single standalone .exe — no installation required',
+        dlPortP2: 'Run directly from any folder or USB drive',
+        dlPortP3: '100% offline with all features included',
+        dlPortableBtn: 'Download Portable (.exe)',
+        ossTitle: 'Open Source on GitHub',
+        ossDesc: 'Inspect the source code, report issues, or follow new releases under the MIT License.',
+      },
+      id: {
+        navModes: 'Mode Studio',
+        navHighlights: 'Fitur Unggulan',
+        navDownload: 'Unduh',
+        navDownloadBtn: 'Unduh',
+        heroBadge: '100% Offline · Open Source · Aplikasi Desktop Windows',
+        heroTitle: 'Animasi 2D, Compositing & Video Editing — dalam Satu Studio PaperStyle.',
+        heroSubtitle: 'Dirancang oleh ilustrator & animator untuk animasi frame-by-frame yang cepat dan bebas distraksi. Gambar line art anime tajam, poles efek sinematik, rekam dubbing vokal jernih, dan ekspor ke MP4 atau GIF secara offline.',
+        heroBtnSetup: 'Unduh Installer (.exe)',
+        heroBtnPortable: 'Versi Portable (.exe)',
+        playJingleBtn: 'Putar Ringtone Pembuka',
+        playingJingleBtn: 'Memutar...',
+        modesTitle: 'Satu Project. Tiga Mode Lengkap.',
+        modesDesc: 'Berpindah mulus antara menggambar frame, memoles hasil render di compositor, hingga menyusun video final dengan audio tanpa keluar dari Alfnimator.',
+        modeAnimateDesc: 'Kanvas frame-by-frame responsif khusus untuk alur kerja anime & gambar tangan.',
+        featAnim1: 'Rope Stabilizer (ala FireAlpaca), brush Tepi Keras & Ujung Lancip',
+        featAnim2: 'Crisp pixel zoom + Bucket Fill bersih (preset Anime & Halus)',
+        featAnim3: 'Layer per frame lengkap dengan Pin (Semua Frame), Lock Alpha & Clipping',
+        featAnim4: 'Timeline multi-Screen, durasi frame & Keyframe Halus 60fps',
+        featAnim5: 'Template Kertas Animasi Jepang (Douga/Genga) & Onion Skin',
+        modeCompDesc: 'Perindah hasil animasi dengan preset post-processing sebelum diekspor.',
+        featComp1: 'Preset anime: Cel Glow, Retro 90s, Noir Ink & preset kustom sendiri',
+        featComp2: 'Glow / Bloom, Chromatic Aberration, Film Grain & Vignette',
+        featComp3: 'Preview langsung Before / After dengan garis geser',
+        featComp4: 'Bisa diterapkan ke semua screen atau khusus screen tertentu',
+        modeEditDesc: 'Susun screen hasil composite bersama overlay, teks, dan dubbing suara.',
+        featEdit1: 'Timeline multi-track otomatis bertumpuk & Cut tepat di playhead',
+        featEdit2: 'Overlay gambar & video mendukung Green Screen Chroma Key',
+        featEdit3: 'Klip teks dengan color picker, border & geser bebas di kanvas',
+        featEdit4: 'Voice Dubbing bawaan dengan filter Clean Vocal non-destruktif',
+        hl1Title: 'Ekspor MP4 & GIF',
+        hl1Desc: 'Ekspor video H.264 MP4 beraudio, atur jumlah loop, atau ekspor animasi GIF89a langsung secara offline.',
+        hl2Title: 'Rekam Timelapse Otomatis',
+        hl2Desc: 'Merekam setiap goresan secara ringan untuk diekspor menjadi video timelapse 15/30/60 detik.',
+        hl3Title: 'Format .alf Terenkripsi',
+        hl3Desc: 'Simpan project ringkas di folder pilihan sendiri, cukup klik ganda file .alf untuk langsung membuka.',
+        hl4Title: 'Tanpa Langganan',
+        hl4Desc: 'Tanpa akun, tanpa internet, antarmuka Bahasa Indonesia & Inggris, serta tema Light/Dark PaperStyle.',
+        dlTitle: 'Unduh Alfnimator v2026.12.20',
+        dlDesc: 'Pilih Installer Windows untuk asosiasi file .alf otomatis, atau gunakan versi Portable satu file tanpa install.',
+        dlRecommended: 'DIREKOMENDASIKAN',
+        dlSetupTitle: 'Installer Windows',
+        dlSetupP1: 'Otomatis mendaftarkan file .alf (klik ganda untuk buka)',
+        dlSetupP2: 'Membuat pintasan di Start Menu & Desktop',
+        dlSetupP3: 'Bebas pilih folder instalasi & uninstaller bersih',
+        dlSetupBtn: 'Unduh Installer (.exe)',
+        dlPortableTitle: 'Portable Windows',
+        dlPortP1: 'Satu file .exe mandiri — tanpa perlu instalasi',
+        dlPortP2: 'Bisa langsung dijalankan dari folder mana saja / USB',
+        dlPortP3: '100% offline dengan seluruh fitur lengkap',
+        dlPortableBtn: 'Unduh Portable (.exe)',
+        ossTitle: 'Open Source di GitHub',
+        ossDesc: 'Lihat kode sumber, laporkan bug, atau ikuti rilis terbaru di bawah Lisensi MIT.',
+      },
+    };
+
+    const STATUS_BY_MODE = {
+      animate: 'Mode: Animate · Rope Stabilizer · 60fps Keyframes',
+      composite: 'Mode: Composite · Bloom & Color Grade · Before / After',
+      editing: 'Mode: Editing · Multi-Track · Chroma Key & Voice Dubbing',
+    };
+
+    // Theme switcher
+    const root = document.documentElement;
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const savedTheme = localStorage.getItem('alf_landing_theme') || 'light';
+    const applyTheme = (th) => {
+      root.setAttribute('data-theme', th);
+      themeBtn.innerHTML = th === 'dark'
+        ? '<i class="fa-solid fa-sun"></i>'
+        : '<i class="fa-solid fa-moon"></i>';
+      localStorage.setItem('alf_landing_theme', th);
+    };
+    applyTheme(savedTheme);
+    themeBtn.addEventListener('click', () => {
+      applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+
+    // Language switcher
+    const langBtn = document.getElementById('langToggleBtn');
+    let currentLang = localStorage.getItem('alf_landing_lang') || 'en';
+    const applyLang = (lang) => {
+      currentLang = I18N[lang] ? lang : 'en';
+      root.lang = currentLang;
+      langBtn.textContent = currentLang.toUpperCase();
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
+      });
+      localStorage.setItem('alf_landing_lang', currentLang);
+    };
+    applyLang(currentLang);
+    langBtn.addEventListener('click', () => {
+      applyLang(currentLang === 'en' ? 'id' : 'en');
+    });
+
+    // Interactive Mockup Tabs
+    const statusText = document.getElementById('mockupStatusText');
+    document.querySelectorAll('.mockup-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.mockup-tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const mode = tab.dataset.preview;
+        statusText.textContent = STATUS_BY_MODE[mode] || STATUS_BY_MODE.animate;
+      });
+    });
+
+    // Startup Ringtone preview button
+    const playRingtoneBtn = document.getElementById('playRingtoneBtn');
+    const ringtoneAudio = new Audio('public/assets/Alfnimation%20Ringtone.wav');
+    ringtoneAudio.volume = 0.75;
+    playRingtoneBtn.addEventListener('click', () => {
+      ringtoneAudio.currentTime = 0;
+      const label = playRingtoneBtn.querySelector('span');
+      label.textContent = I18N[currentLang].playingJingleBtn;
+      ringtoneAudio.play().catch(() => {
+        label.textContent = I18N[currentLang].playJingleBtn;
+      });
+    });
+    ringtoneAudio.addEventListener('ended', () => {
+      playRingtoneBtn.querySelector('span').textContent = I18N[currentLang].playJingleBtn;
+    });
+  </script>
+</body>
+</html>
